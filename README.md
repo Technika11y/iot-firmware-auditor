@@ -21,7 +21,7 @@ PYTHONPATH=src python3 -m iotaudit.cli examples/devices.json
 
 ## Status — read this first
 
-**Pre-alpha (`v0.1.0a0`). Honest state of the code:**
+**Pre-alpha (`v0.2.0a0`). Honest state of the code:**
 
 | Capability | State |
 |---|---|
@@ -29,6 +29,10 @@ PYTHONPATH=src python3 -m iotaudit.cli examples/devices.json
 | Flag end-of-life models | ✅ works, tested |
 | Flag well-known default credentials + a "password unchanged" flag | ✅ works, tested |
 | Flag unencrypted management services (telnet/ftp/http) | ✅ works, tested |
+| Flag more unencrypted / legacy services: tftp, rlogin, SNMP v1/v2c | ✅ works, tested |
+| Flag a **blank password** (error) and a model missing from the knowledge base (`unknown-model` warn — unknown is not "safe") | ✅ works, tested |
+| Quarantine hand-off: lists devices to isolate, for a `kitchen-microsegmenter` `iot` zone | ✅ works, tested |
+| **SARIF 2.1.0 output** (`--sarif`) for GitHub code scanning | ✅ works, tested |
 | Exit 1 on any error-severity finding (CI gate) | ✅ works |
 | Live device probing / discovery | ❌ out of scope — you supply the inventory |
 | Advisory-feed-backed knowledge base (CVEs, real firmware floors) | ⚠️ starter data only — [roadmap](#roadmap) |
@@ -52,14 +56,27 @@ PYTHONPATH=src python -m iotaudit.cli examples/devices.json
 ERROR firmware-outdated      kds-1: firmware 3.0.5 is below the minimum safe 3.1.0
 ERROR default-credentials    kds-1: device uses a well-known default username/password
 WARN  insecure-service       kds-1: telnet management is unencrypted — exposes credentials/traffic
+WARN  insecure-service       kds-1: http management is unencrypted — exposes credentials/traffic
+
+Recommend isolating until fixed: kds-1
+  (kitchen-microsegmenter: place these in an 'iot' zone with no up-tier flows)
 ```
+
+Add `--sarif` to get SARIF 2.1.0 for GitHub code scanning instead.
+
+> **Don't commit real device passwords.** The `credentials` block exists so the auditor can spot
+> factory defaults and blanks. If you run it in CI, keep the inventory out of the repository (a CI
+> secret or an artifact from your asset system), or replace a device's whole login (username and
+> password) with `"credentials": {"password_is_default": false}` and keep only known defaults in the
+> file. Keeping the username but dropping the password reads as a blank password — an error.
 
 ## Roadmap
 
 - [ ] Advisory-feed-backed knowledge base (CVE / vendor floors)
 - [ ] Credential entropy scoring (not just exact default matches)
 - [ ] Emit a device-risk weighting for `kitchen-microsegmenter` to consume
-- [ ] SARIF output + the shared Technika11y CI gate
+- [x] SARIF output
+- [ ] The shared Technika11y CI gate
 
 ## License
 

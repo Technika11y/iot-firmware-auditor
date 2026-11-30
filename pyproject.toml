@@ -1,6 +1,6 @@
 [project]
 name = "technika11y-iot-firmware-auditor"
-version = "0.1.0a0"
+version = "0.2.0a0"
 description = "Audits a commercial-kitchen IoT inventory for outdated/EOL firmware, default credentials, and unencrypted management services."
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

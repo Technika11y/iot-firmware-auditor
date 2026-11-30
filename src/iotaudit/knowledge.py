@@ -24,4 +24,5 @@ DEFAULT_CREDS = {
 }
 
 # management protocols that expose credentials/traffic in the clear
-INSECURE_SERVICES = {"telnet", "ftp", "http"}
+# (SNMP v1/v2c send community strings in the clear; rlogin/tftp have no real auth at all.)
+INSECURE_SERVICES = {"telnet", "ftp", "http", "tftp", "rlogin", "snmpv1", "snmpv2c"}
